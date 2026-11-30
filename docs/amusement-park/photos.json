@@ -1,0 +1,20 @@
+[
+  {
+    "id": "banana",
+    "name": "香蕉娃娃 · 滑梯口",
+    "src": "postcards/banana.webp",
+    "alt": "香蕉毛绒娃娃坐在粉色滑梯口，身旁有闪耀的透明泡泡"
+  },
+  {
+    "id": "swing",
+    "name": "秋千 · 格纹兔子",
+    "src": "postcards/swing.webp",
+    "alt": "橙白格纹兔子坐在蓝色秋千上，周围有透明泡泡"
+  },
+  {
+    "id": "cup",
+    "name": "黄昏乐园 · 杯子熊",
+    "src": "postcards/cup.webp",
+    "alt": "黄昏月光下，两只毛绒朋友坐在游乐园彩色台阶上"
+  }
+]
