@@ -1,2 +1,2 @@
-import {createPark} from './view.js?v=postcards2';
+import {createPark} from './view.js?v=matched1';
 document.querySelector('#park-mount').replaceWith(createPark());

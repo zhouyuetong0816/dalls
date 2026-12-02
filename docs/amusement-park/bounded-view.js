@@ -1,6 +1,6 @@
-import {clampView,coverLayout,photoPosition} from './view-layout.js?v=postcards2';
-import {createPhotoCards} from './photo-cards.js?v=postcards2';
-const asset=name=>new URL(name+'?v=postcards2',import.meta.url).href;
+import {clampView,coverLayout,photoPosition} from './view-layout.js?v=matched1';
+import {createPhotoCards} from './photo-cards.js?v=matched1';
+const asset=name=>new URL(name+'?v=matched1',import.meta.url).href;
 export function mountBoundedView(page){
  const host=page.querySelector('.park-world'),canvas=page.querySelector('canvas'),ctx=canvas.getContext('2d'),fallback=page.querySelector('.park-rest'),cards=createPhotoCards(page),cache=new Map(),buttons=new Map();
  let manifest,photos=[],progress=8,pending=0,width=0,height=0,drag=null,loading=false;

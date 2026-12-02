@@ -1,5 +1,5 @@
-import {mountBoundedView} from './bounded-view.js?v=postcards2';
-const asset=name=>new URL(name+'?v=postcards2',import.meta.url).href;
+import {mountBoundedView} from './bounded-view.js?v=matched1';
+const asset=name=>new URL(name+'?v=matched1',import.meta.url).href;
 export function createPark(){
  const page=document.createElement('section');page.id='park-page';page.className='snoot-park';page.setAttribute('aria-label','SNOOT CLUB 游乐园');
  page.innerHTML='<div class="park-world"><img class="park-rest" src="'+asset('rest.webp')+'" alt="球形草地上的游乐园"><canvas class="park-view-canvas" hidden tabindex="0" role="img" aria-label="左右拖动，在限定角度之间查看游乐园；悬停娃娃可以查看照片"></canvas><span class="park-loading" role="status">正在打开游乐园…</span></div><div class="park-hud"><a class="park-control" data-page="cafe" href="'+new URL('../#cafe',import.meta.url).href+'" aria-label="返回咖啡厅">← 返回</a><span class="park-wordmark">SNOOT CLUB <small>PLAYGROUND</small></span><div class="park-controls"><button class="park-control" data-reset>重置视角</button><button class="park-control" data-fullscreen aria-label="进入全屏">⛶ 全屏</button></div></div>';
