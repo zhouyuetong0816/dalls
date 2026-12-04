@@ -1,0 +1,36 @@
+#stickers-page{max-width:1440px;margin:auto;padding:64px 5vw 90px;color:#332c29;font-family:Arial,"PingFang SC",sans-serif}
+#stickers-page[hidden],#stickers-page [hidden]{display:none!important}
+.sticker-intro>span,.sticker-heading>div>span{font-size:12px;letter-spacing:.18em;color:#a07a68}
+.sticker-intro h1{font-size:clamp(42px,5vw,70px);font-weight:400;letter-spacing:-.035em;line-height:1.2;margin:20px 0}
+.sticker-intro p{font-size:17px;color:#8d776c;margin-bottom:44px}
+.sticker-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;align-items:start}
+.sticker-library{background:#fffaf5;border:1px solid #e9ddd3;border-radius:24px;padding:24px;position:sticky;top:100px}
+.sticker-library h2{font-size:19px;font-weight:400;margin:0 0 20px}
+.sticker-member-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sticker-member-list button{display:flex;flex-direction:column;align-items:center;gap:7px;background:#f4ede5;border:1px solid transparent;border-radius:15px;padding:8px;min-width:0;cursor:pointer;font:inherit;color:#604e43}
+.sticker-member-list button[aria-pressed=true]{border-color:#ac7c8d;background:#f7e5eb}
+.sticker-member-list img{width:80px;height:80px;object-fit:contain}
+.sticker-member-list span{font-size:14px;overflow-wrap:anywhere}
+.sticker-library p,.sticker-library a{font-size:14px;line-height:1.8;color:#947b6b}
+.sticker-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.sticker-heading h2{font-size:27px;font-weight:400;margin:10px 0}
+.sticker-heading button,.sticker-tile [data-save],.sticker-preview a{border:1px solid #a17b69;border-radius:24px;background:#a17b69;color:white;padding:12px 22px;font-size:14px;cursor:pointer;text-decoration:none}
+.sticker-status{min-height:42px;font-size:14px;line-height:1.6;color:#96776d;margin:14px 0}
+.sticker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.sticker-tile{background:#fffdf9;border:1px solid #eaddd3;border-radius:24px;padding:18px;min-width:0;overflow:hidden}
+.sticker-art{display:grid;place-items:center;position:relative;width:100%;aspect-ratio:1;border:0;border-radius:13px;overflow:hidden;cursor:zoom-in;background:conic-gradient(#f5f0e9 25%,#fffcf8 0 50%,#f5f0e9 0 75%,#fffcf8 0) 0 0/24px 24px}
+.sticker-art img{width:100%;height:100%;object-fit:contain}
+.sticker-placeholder{font-size:clamp(28px,4vw,60px);font-weight:900;color:#d9c9ba}
+.sticker-tile>div{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:15px;font-size:14px;color:#8d7162}
+.sticker-tile [data-save]{background:transparent;color:#8d6b5b;padding:9px 16px}
+#stickers-page button:disabled{opacity:.55;cursor:default}
+#stickers-page button:focus-visible,#stickers-page a:focus-visible{outline:2px solid #a57489;outline-offset:4px}
+.sticker-footnote{font-size:14px;line-height:1.8;color:#9c8574;margin-top:24px}
+.sticker-render-host{position:fixed;left:-10000px;top:0;width:512px;height:512px;pointer-events:none}
+.sticker-preview{border:1px solid #e1d5c8;border-radius:24px;padding:22px;width:min(85vw,620px);max-height:90dvh;background:#fffaf5;overflow:auto;box-shadow:0 20px 70px #0002}
+.sticker-preview::backdrop{background:#342c2877;backdrop-filter:blur(5px)}
+.sticker-preview [data-close]{display:block;margin-left:auto;font-size:28px;border:0;background:none;color:#796356;cursor:pointer}
+.sticker-preview img{width:100%;display:block}.sticker-preview a{display:block;text-align:center;margin-top:14px}
+@media(max-width:800px){#stickers-page{padding:36px 5vw 60px}.sticker-layout{grid-template-columns:1fr;gap:24px}.sticker-library{position:static;padding:20px}.sticker-member-list{display:flex;overflow:auto;padding-bottom:8px}.sticker-member-list button{min-width:100px}.sticker-library p{margin:12px 0 0}.sticker-grid{gap:14px}.sticker-tile{padding:10px;border-radius:18px}.sticker-tile>div{flex-direction:column;align-items:stretch;text-align:center}.sticker-heading h2{font-size:24px}.sticker-status{min-height:0}}
+
+.sticker-background{display:flex;align-items:center;gap:8px;font-size:14px;color:#8d7162;margin-top:16px}.sticker-background input{accent-color:#a57489;width:17px;height:17px}
