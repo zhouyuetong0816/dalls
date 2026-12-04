@@ -39,7 +39,12 @@ export class StickerView extends PlushView{
   for(const drop of drops){
    const preferred=projected(drop),side=(preferred.x0+preferred.x1)/2<divider?-1:1;
    const area={x0:-.92,x1:.92,y0:drop.userData.sweat?muzzle.y1+unit*.025:Math.max(-.92,muzzle.y0),y1:drop.userData.sweat?.92:Math.min(.92,muzzle.y1)};
-   const target=findStickerSpace(preferred,obstacles,area,unit,side,divider);
+   let target;
+   if(!drop.userData.sweat){
+    const eye=projected(this.faceGroup.children.find(o=>o.userData.facePart===drop.userData.eyePart));
+    const dx=(eye.x0+eye.x1-preferred.x0-preferred.x1)/2,dy=eye.y0-unit*.02-preferred.y1;
+    target={x0:preferred.x0+dx,x1:preferred.x1+dx,y0:preferred.y0+dy,y1:preferred.y1+dy};
+   }else target=findStickerSpace(preferred,obstacles,area,unit,side,divider);
    if(!target)throw Error('装饰较密，未找到能完整放下水珠的位置，请调整装饰后重试。');
    const world=drop.getWorldPosition(new THREE.Vector3()),p=world.clone().project(this.camera);
    p.x+=(target.x0+target.x1-preferred.x0-preferred.x1)/2;p.y+=(target.y0+target.y1-preferred.y0-preferred.y1)/2;
@@ -65,7 +70,7 @@ export class StickerView extends PlushView{
    });
    const eye=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,radius,8,false),new THREE.MeshStandardMaterial({color:'#111111',roughness:.8}));
    eye.userData={facePart:key,plastic:true};this.faceGroup.add(eye);
-   if(emotion==='sad')this.addStickerDrop(p.x,p.y-w*.13,w*.065,w,false,p.z);
+   if(emotion==='sad'){const tear=this.addStickerDrop(p.x,p.y-w*.13,w*.065,w,false,p.z);tear.userData.eyePart=key;}
    if(emotion==='speechless'&&index===1){
     this.addStickerDrop(muzzle.position.x+muzzle.scale.x*.85,muzzle.position.y+muzzle.scale.y+w*.18,w*.075,w,true,p.z);
     this.addStickerDrop(muzzle.position.x-muzzle.scale.x*1.15,muzzle.position.y+muzzle.scale.y+w*.5,w*.12,w,true,p.z);
@@ -85,7 +90,7 @@ export class StickerView extends PlushView{
    const px=x+dx,py=y+dy,q=1-((px-muzzle.position.x)/muzzle.scale.x)**2-((py-muzzle.position.y)/muzzle.scale.y)**2;
    front=Math.max(front,this.fabricSurface?.(px,py)??this.faceZ??fallbackZ,q>0?muzzle.position.z+muzzle.scale.z*Math.sqrt(q):-Infinity);
   }
-  drop.position.set(x,y,front+fur+w*.025+r*.6);drop.userData={sticker:true,tear:true,sweat,plastic:true};this.faceGroup.add(drop);
+  drop.position.set(x,y,front+fur+w*.025+r*.6);drop.userData={sticker:true,tear:true,sweat,plastic:true};this.faceGroup.add(drop);return drop;
  }
 
 }
