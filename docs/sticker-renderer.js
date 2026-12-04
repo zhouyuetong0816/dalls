@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {PlushView} from './plush3d.js?v=fabricsave3';
-import {prepareFabricAssets} from './fabric-library.js?v=fabricsave3';
+import {prepareFabricAssets,fabricProfile} from './fabric-library.js?v=fabricsave3';
 export const emotions=[{id:'happy',name:'开心'},{id:'sad',name:'难过'},{id:'speechless',name:'无语'},{id:'surprised',name:'惊讶'}];
 // Keep sticker expressions on a cloned view; workshop and archive faces stay untouched.
 export class StickerView extends PlushView{
@@ -23,10 +23,17 @@ export class StickerView extends PlushView{
    const eye=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),32,radius,8,false),new THREE.MeshStandardMaterial({color:'#111111',roughness:.8}));
    eye.userData={facePart:key,plastic:true};this.faceGroup.add(eye);
    if(emotion==='sad'||(emotion==='speechless'&&index===1)){
-    const shape=new THREE.Shape(),r=w*.035;
+    const sweat=emotion==='speechless',shape=new THREE.Shape(),r=w*(sweat?.075:.065);
+    const x=sweat?muzzle.position.x+muzzle.scale.x*.85:p.x,y=sweat?muzzle.position.y+muzzle.scale.y+w*.18:p.y-w*.13;
     shape.moveTo(0,r);shape.bezierCurveTo(-r*.4,0,-r*1.5,-r*1.6,0,-r*1.8);shape.bezierCurveTo(r*1.5,-r*1.6,r*.4,0,0,r);
-    const drop=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:w*.016,bevelEnabled:true,bevelSize:w*.008,bevelThickness:w*.008,bevelSegments:2,steps:1}),new THREE.MeshPhysicalMaterial({color:'#0066ff',roughness:.15,clearcoat:1}));
-    drop.position.set(p.x,p.y-w*.12,surface(p.x,p.y-w*.12));this.faceGroup.add(drop);
+    const drop=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:w*.022,bevelEnabled:true,bevelSize:w*.01,bevelThickness:w*.01,bevelSegments:3,steps:1}),new THREE.MeshPhysicalMaterial({color:'#004dff',emissive:'#003cff',emissiveIntensity:.45,toneMapped:false,roughness:.15,clearcoat:1,clearcoatRoughness:.1}));
+    const fur=Math.max(0,...Object.values(this.state.mats).map(m=>{const f=fabricProfile(m);return f.density&&Number(m.pile)!==0?f.length*(.65+Number(m.pile??f.pile)*.065)*1.35:0;}));
+    // Fit the entire droplet in front of cloth and fur so its outline stays intact.
+    let front=-Infinity;for(const dx of [-r,0,r])for(const dy of [-r*1.8,0,r]){
+     const px=x+dx,py=y+dy,q=1-((px-muzzle.position.x)/muzzle.scale.x)**2-((py-muzzle.position.y)/muzzle.scale.y)**2;
+     front=Math.max(front,this.fabricSurface?.(px,py)??this.faceZ??p.z,q>0?muzzle.position.z+muzzle.scale.z*Math.sqrt(q):-Infinity);
+    }
+    drop.position.set(x,y,front+fur+w*.025);drop.userData={sticker:true,tear:true,sweat};this.faceGroup.add(drop);
    }
   }
   this.updateFurOccluders();

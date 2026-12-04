@@ -1,4 +1,4 @@
-import {createStickers} from './stickers.js?v=stickers1';
+import {createStickers} from './stickers.js?v=tears2';
 import {createPark} from './amusement-park/view.js?v=matched1';
 import {createShop} from './shop-page.js?v=sitefreeze1';
 import {aboutContent} from './about-content.js?v=aboutsoft2';
