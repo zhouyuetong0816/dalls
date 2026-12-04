@@ -31,7 +31,7 @@ export function createStickers(){
   if(busy||!selected)return;const member=selected,token=++generation;busy=true;page.querySelector('[data-transparent]').disabled=true;generate.disabled=true;clear();status.textContent='正在读取 '+member.name+' 的制作档案…';
   const cancelled=()=>token!==generation||page.hidden;
   try{
-   const [full,{renderStickerSet}]=await Promise.all([loadStickerMember(member),import('./sticker-renderer.js?v=tears2')]);
+   const [full,{renderStickerSet}]=await Promise.all([loadStickerMember(member),import('./sticker-renderer.js?v=plastic3')]);
    if(cancelled())return;
    status.textContent='正在制作四张表情包，请稍等…';
    await renderStickerSet(page.querySelector('.sticker-render-host'),full.state,(emotion,canvas)=>{if(!cancelled())showImage(emotion.id,canvas.toDataURL('image/png'));},cancelled,page.querySelector('[data-transparent]').checked);
