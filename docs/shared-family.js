@@ -1,5 +1,6 @@
 import {activeMember,canonicalMember} from './member-policy.js?v=builtinsave1';
 import {cleanPNGDataURL} from './png-clean.js';
+import {normalizeStickerPack,stickerSharePath,MAX_STICKER_PACK} from './sticker-pack.js?v=qrshare7';
 // Only a public publishable key belongs in cloud-config.json. Never use a service-role key.
 let configuration,sessionFlight;
 const sessionKey='soft-things-cloud-session-v1';
@@ -33,3 +34,18 @@ export async function saveShared(member,onProgress=()=>{}){member={...member,id:
 export async function deleteShared(member){if(!member?._shared)return;member={...member,id:member._sourceId||member.id};if(!await isAdmin())throw Error('只有管理员可以删除已提交作品');const s=await session();await request('/rest/v1/family_members?id=eq.'+encodeURIComponent(member.id),{method:'DELETE',token:s.access_token});}
 
 export async function setCafeMembership(member,enabled){if(!await canManage(member))throw Error("只有创作者或管理员可以调整入场选择。");const full=member._summary?await loadSharedMember(member):structuredClone(member);full.cafe=enabled;return saveShared(full);}
+
+// Share rendered images only; creation parameters and family records stay private.
+export async function saveSharedStickerPack(value){
+ const pack=normalizeStickerPack(value),s=await session(),code=s.user.id+'/'+crypto.randomUUID();
+ await request('/storage/v1/object/family-designs/'+stickerSharePath(code),{method:'POST',body:pack,token:s.access_token});
+ return code;
+}
+export async function loadSharedStickerPack(code){
+ const path=stickerSharePath(code),c=await cloudConfig();
+ if(!c.url)throw Error('扫码下载服务尚未连接。');
+ const {response,text}=await timedFetch(c.url+'/storage/v1/object/public/family-designs/'+path,{},25000);
+ if(!response.ok)throw Error('这组图片暂时无法打开，请检查网络，或请创作者重新生成二维码。');
+ if(text.length>MAX_STICKER_PACK)throw Error('表情包文件过大，无法打开。');
+ return normalizeStickerPack(JSON.parse(text));
+}

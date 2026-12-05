@@ -2,8 +2,8 @@ import {stickerMembers,listStickerMembers,loadStickerMember} from './sticker-mem
 const moods=[['happy','开心'],['sad','难过'],['speechless','无语'],['surprised','惊讶']];
 export function createStickers(){
  const page=document.createElement('section');page.id='stickers-page';
- page.innerHTML='<div class="sticker-intro"><span>LITTLE EMOTIONS, SAME SOUL.</span><h1>让小情绪，<br>替你说句话。</h1><p>选一只小家伙，做成四种专属表情包。</p></div><div class="sticker-layout"><aside class="sticker-library"><h2>今天谁来表达？</h2><div class="sticker-member-list" role="group" aria-label="选择制作表情包的娃娃"></div><p>在档案袋里保存的新娃娃，也会出现在这里。</p><a href="#create">去创作自己的娃娃</a></aside><div class="sticker-workspace"><div class="sticker-heading"><div><span>FOUR LITTLE MOODS</span><h2 data-member-name></h2></div><button type="button" data-generate>制作四张表情包</button></div><label class="sticker-background"><input type="checkbox" data-transparent>透明背景</label><p class="sticker-status" role="status" aria-live="polite"></p><div class="sticker-grid"></div><p class="sticker-footnote">沿用小程序新版脸谱 · 开心 / 难过 / 无语 / 惊讶 · 保留身体、嘴筒、鼻子与配件，仅改变眼睛并添加泪珠或问号，不叠加文字。</p></div></div><div class="sticker-render-host" aria-hidden="true"></div><dialog class="sticker-preview"><button type="button" data-close aria-label="关闭表情包预览">×</button><img alt=""><a data-preview-save>保存 PNG</a></dialog>';
- let members=stickerMembers.map(m=>({...m,front:m.src})),selected=null,generation=0,busy=false,refreshing=false;
+ page.innerHTML='<div class="sticker-intro"><span>LITTLE EMOTIONS, SAME SOUL.</span><h1>让小情绪，<br>替你说句话。</h1><p>选一只小家伙，做成四种专属表情包。</p></div><div class="sticker-layout"><aside class="sticker-library"><h2>今天谁来表达？</h2><div class="sticker-member-list" role="group" aria-label="选择制作表情包的娃娃"></div><p>在档案袋里保存的新娃娃，也会出现在这里。</p><a href="#create">去创作自己的娃娃</a></aside><div class="sticker-workspace"><div class="sticker-heading"><div><span>FOUR LITTLE MOODS</span><h2 data-member-name></h2></div><button type="button" data-generate>制作四张表情包</button></div><label class="sticker-background"><input type="checkbox" data-transparent>透明背景</label><p class="sticker-status" role="status" aria-live="polite"></p><p class="sticker-share-notice">制作完成后会生成手机扫码下载二维码，持有码的人可查看这组图片。</p><div class="sticker-grid"></div><section class="sticker-share" hidden aria-label="手机扫码下载表情包"><h3>扫码，把小情绪带走。</h3><p data-share-status role="status"></p><img data-share-qr hidden alt="手机扫码下载这组表情包" width="240" height="240"><div class="sticker-share-actions"><a data-share-open hidden target="_blank" rel="noopener">打开手机下载页</a><button data-share-save type="button" hidden>保存二维码</button><button data-share-retry type="button" hidden>重新生成二维码</button></div></section><p class="sticker-footnote">沿用小程序新版脸谱 · 开心 / 难过 / 无语 / 惊讶 · 保留身体、嘴筒、鼻子与配件，仅改变眼睛并添加泪珠或问号，不叠加文字。</p></div></div><div class="sticker-render-host" aria-hidden="true"></div><dialog class="sticker-preview"><button type="button" data-close aria-label="关闭表情包预览">×</button><img alt=""><a data-preview-save>保存 PNG</a></dialog>';
+ let members=stickerMembers.map(m=>({...m,front:m.src})),selected=null,generation=0,busy=false,refreshing=false,sharing=false;
  const outputs=new Map(),list=page.querySelector('.sticker-member-list'),grid=page.querySelector('.sticker-grid'),status=page.querySelector('.sticker-status'),generate=page.querySelector('[data-generate]'),modal=page.querySelector('dialog');
  for(const [id,name] of moods){
   const card=document.createElement('article');card.className='sticker-tile';card.dataset.emotion=id;
@@ -16,7 +16,8 @@ export function createStickers(){
  }
  function filename(id){return (selected.name||'snoot').replace(/[\\/:*?"<>|]/g,'-')+'-'+id+'.png';}
  function save(id){const a=document.createElement('a');a.href=outputs.get(id);a.download=filename(id);a.click();status.textContent='已导出 '+id.toUpperCase()+' PNG。';}
- function clear(){outputs.clear();for(const card of grid.children){const image=card.querySelector('img');image.removeAttribute('src');image.hidden=true;card.querySelector('.sticker-placeholder').hidden=false;card.querySelectorAll('button').forEach(b=>b.disabled=true);}}
+ const sharePanel=page.querySelector('.sticker-share'),shareStatus=page.querySelector('[data-share-status]'),shareQR=page.querySelector('[data-share-qr]'),shareOpen=page.querySelector('[data-share-open]'),shareSave=page.querySelector('[data-share-save]'),shareRetry=page.querySelector('[data-share-retry]');
+ function clear(){sharing=false;sharePanel.hidden=true;shareQR.hidden=shareOpen.hidden=shareSave.hidden=shareRetry.hidden=true;shareQR.removeAttribute('src');shareOpen.removeAttribute('href');outputs.clear();for(const card of grid.children){const image=card.querySelector('img');image.removeAttribute('src');image.hidden=true;card.querySelector('.sticker-placeholder').hidden=false;card.querySelectorAll('button').forEach(b=>b.disabled=true);}}
  function select(id){
   const member=members.find(m=>m.id===id)||members.find(m=>m.name==='Bnaear')||members[0];if(!member)return;
   if(selected?.id===member.id){selected=member;page.querySelector('[data-member-name]').textContent=member.name;return;}
@@ -35,13 +36,26 @@ export function createStickers(){
    if(cancelled())return;
    status.textContent='正在制作四张表情包，请稍等…';
    await renderStickerSet(page.querySelector('.sticker-render-host'),full.state,(emotion,canvas)=>{if(!cancelled())showImage(emotion.id,canvas.toDataURL('image/png'));},cancelled,page.querySelector('[data-transparent]').checked);
-   if(!cancelled()){status.textContent='四张表情包做好了，点击图片放大，或逐张保存 PNG。';generate.textContent='重新制作';}
+   if(!cancelled()){status.textContent='四张表情包做好了，点击图片放大，或逐张保存 PNG。';generate.textContent='重新制作';makeShare(token);}
   }catch(error){if(!cancelled())status.textContent='没有制作完成：'+error.message+' 请点击制作重试。';}
   finally{if(token===generation){busy=false;generate.disabled=false;page.querySelector('[data-transparent]').disabled=false;}}
  });
+ async function makeShare(token){
+  if(sharing||outputs.size!==4)return;sharing=true;sharePanel.hidden=false;shareRetry.hidden=true;shareStatus.textContent='正在准备手机可下载的图片与二维码…';
+  const pack={format:'snoot-sticker-pack-v1',name:selected.name,created:Date.now(),images:moods.map(([id])=>({id,data:outputs.get(id)}))};
+  try{
+   const [{saveSharedStickerPack},{stickerDownloadURL},{qrDataURL}]=await Promise.all([import('./shared-family.js?v=qrshare7'),import('./sticker-pack.js?v=qrshare7'),import('./qr-code.js?v=qrshare7')]);
+   if(token!==generation)return;
+   const code=await saveSharedStickerPack(pack);if(token!==generation)return;
+   const url=stickerDownloadURL(code);shareQR.src=qrDataURL(url);shareOpen.href=url;shareQR.hidden=shareOpen.hidden=shareSave.hidden=false;shareStatus.textContent='扫码即可打开这次生成的四张图片。手机上可长按保存；重新制作会生成新的二维码。';
+  }catch(error){if(token===generation){shareStatus.textContent='图片已做好，二维码暂未生成：'+error.message;shareRetry.hidden=false;}}
+  finally{if(token===generation)sharing=false;}
+ }
+ shareRetry.addEventListener('click',()=>makeShare(generation));
+ shareSave.addEventListener('click',()=>{const link=document.createElement('a');link.href=shareQR.src;link.download=filename('下载二维码');link.click();});
  page.querySelector('[data-close]').addEventListener('click',()=>modal.close());modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();});
  page.querySelector('[data-transparent]').addEventListener('change',()=>{generation++;clear();status.textContent='背景已更换，请重新制作四张表情包。';});
- window.addEventListener('site-page-change',e=>{if(e.detail==='stickers'){drawList();select(decodeURIComponent(location.hash.split('/')[1]||''));refresh();}else{generation++;busy=false;generate.disabled=false;page.querySelector('[data-transparent]').disabled=false;if(modal.open)modal.close();}});
+ window.addEventListener('site-page-change',e=>{if(e.detail==='stickers'){drawList();select(decodeURIComponent(location.hash.split('/')[1]||''));refresh();}else{generation++;busy=false;if(sharing){sharing=false;shareStatus.textContent='扫码下载准备已暂停，可重新生成二维码。';shareRetry.hidden=false;}generate.disabled=false;page.querySelector('[data-transparent]').disabled=false;if(modal.open)modal.close();}});
  window.addEventListener('sticker-design-ready',e=>{const member=e.detail;if(!member?.state?.form)return;members=members.filter(m=>!m.transient);members.push(member);selected=null;drawList();select(member.id);});
  for(const event of ['family-added','family-updated','family-rendered'])window.addEventListener(event,e=>{const member=e.detail;if(!member?.id)return;const i=members.findIndex(m=>m.id===member.id);if(i<0)members.push(member);else members[i]={...members[i],...member};drawList();if(selected?.id===member.id){selected=null;select(member.id);}});
  drawList();return page;
