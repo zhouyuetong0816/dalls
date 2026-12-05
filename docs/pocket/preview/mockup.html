@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SNOOT CLUB · 手机样机预览</title><style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:13px -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;min-height:100vh;padding:14px}
+.phone{position:relative;height:min(76vh,720px);aspect-ratio:390/818;background:#101012;border-radius:56px;padding:11px;box-shadow:0 24px 60px rgba(40,35,25,.35),0 2px 0 rgba(255,255,255,.25) inset,0 -2px 0 rgba(0,0,0,.6) inset}
+.screen{position:relative;width:100%;height:100%;border-radius:45px;overflow:hidden;background:#fcfbf8;border:1px solid #2c2c2e}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fcfbf8}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:27px;background:#0a0a0c;border-radius:16px;z-index:4}
+.statusbar{position:absolute;top:0;left:0;right:0;height:48px;display:flex;align-items:center;justify-content:space-between;padding:6px 24px 0;z-index:3;pointer-events:none;color:#111;font-weight:600;font-size:15px;letter-spacing:.2px}
+.statusbar .icons{display:flex;align-items:center;gap:6px}
+.capsule{position:absolute;top:58px;right:12px;width:88px;height:32px;border-radius:17px;background:rgba(252,251,248,.82);border:1px solid rgba(60,55,45,.16);display:flex;align-items:center;z-index:3;pointer-events:none;backdrop-filter:blur(4px)}
+.capsule span{flex:1;display:flex;align-items:center;justify-content:center}
+.capsule .divide{flex:0 0 1px;height:18px;background:rgba(60,55,45,.18)}
+.dots i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#20201e;margin:0 1.6px}
+.capsule .ring{flex:0 0 17px;width:17px;height:17px;border:1.7px solid #20201e;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.capsule .ring i{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#20201e}
+
+</style><div class="phone"><div class="screen">
+<iframe id="app" title="SNOOT CLUB 预览"></iframe>
+<div class="island"></div>
+<div class="statusbar"><span id="clock">--:--</span><span class="icons"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#111"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="#111"/><rect x="9" y="3" width="3" height="8" rx="1" fill="#111"/><rect x="13.5" y="1" width="3" height="10" rx="1" fill="#111"/></svg><svg width="15" height="11" viewBox="0 0 15 11"><path d="M7.5 10.5 1.4 4.4a8.6 8.6 0 0 1 12.2 0Z" fill="none" stroke="#111" stroke-width="1.6"/><path d="M4.6 6.6a4.4 4.4 0 0 1 5.8 0" fill="none" stroke="#111" stroke-width="1.6"/><circle cx="7.5" cy="9.2" r="1.2" fill="#111"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".8" y=".8" width="20" height="10.4" rx="3" fill="none" stroke="#111" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.6" y="2.6" width="13" height="6.8" rx="1.6" fill="#111"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4Z" fill="#111" fill-opacity=".45"/></svg></span></div>
+<div class="capsule"><span class="dots"><i></i><i></i><i></i></span><span class="divide"></span><span><span class="ring"><i></i></span></span></div>
+</div></div>
+<script>
+const q=location.search;
+document.getElementById('app').src='index.html'+q+(q?'&':'?')+'mv='+Date.now();
+document.getElementById('plain').href='index.html'+q;
+const app=document.getElementById('app');app.addEventListener('load',()=>{try{const st=app.contentDocument.createElement('style');st.textContent='::-webkit-scrollbar{width:0;height:0}::-webkit-scrollbar-thumb{background:transparent}html{scrollbar-width:none}';app.contentDocument.head.appendChild(st);}catch(e){}});
+const clock=document.getElementById('clock');
+function tick(){const d=new Date();clock.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+tick();setInterval(tick,15000);
+</script></html>

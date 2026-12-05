@@ -1,4 +1,4 @@
-import {createStickers} from './stickers.js?v=eyealign5';
+import {createStickers} from './stickers.js?v=finishmoods6';
 import {createPark} from './amusement-park/view.js?v=matched1';
 import {createShop} from './shop-page.js?v=sitefreeze1';
 import {aboutContent} from './about-content.js?v=aboutsoft2';
@@ -49,6 +49,7 @@ function route(page,{historyMode='push',hash=null,opening=false,animate=true}={}
 }
 guide=createGuide({getPage:()=>currentPage,go:page=>route(page)});
 document.addEventListener('click',e=>{const sticker=e.target.closest('[data-sticker-member]');if(sticker){route('stickers',{hash:'#stickers/'+encodeURIComponent(sticker.dataset.stickerMember),animate:false});return;}const button=e.target.closest('[data-page],[data-follow],[data-free]');if(!button)return;if(button.hasAttribute('data-follow')){guide.setEnabled(true);route('about',{opening:true});}else if(button.hasAttribute('data-free')){guide.setEnabled(false);route('about');}else route(button.dataset.page);});
+window.addEventListener('sticker-design-ready',()=>route('stickers',{hash:'#stickers/creation-preview',animate:false}));
 window.addEventListener('family-added',()=>route('family',{animate:false}));window.addEventListener('family-edit-ready',()=>route('create',{animate:false}));
 function restoreRoute(){route(parseRoute(location.hash),{historyMode:'none',hash:location.hash,animate:false});}
 window.addEventListener('popstate',restoreRoute);window.addEventListener('hashchange',restoreRoute);

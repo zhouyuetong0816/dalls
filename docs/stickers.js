@@ -1,4 +1,4 @@
-import {stickerMembers,listStickerMembers,loadStickerMember} from './sticker-members.js?v=stickers1';
+import {stickerMembers,listStickerMembers,loadStickerMember} from './sticker-members.js?v=finishmoods6';
 const moods=[['happy','开心'],['sad','难过'],['speechless','无语'],['surprised','惊讶']];
 export function createStickers(){
  const page=document.createElement('section');page.id='stickers-page';
@@ -26,7 +26,7 @@ export function createStickers(){
  }
  function drawList(){list.replaceChildren();for(const member of members){const b=document.createElement('button');b.type='button';b.dataset.memberId=member.id;b.setAttribute('aria-pressed',String(member.id===selected?.id));const image=new Image();image.src=member.front;image.alt='';image.loading='lazy';const name=document.createElement('span');name.textContent=member.name;b.append(image,name);b.addEventListener('click',()=>{history.replaceState(null,'','#stickers/'+encodeURIComponent(member.id));select(member.id);});list.append(b);}}
  function showImage(id,url){outputs.set(id,url);const card=grid.querySelector('[data-emotion="'+id+'"]');card.querySelector('img').src=url;card.querySelector('img').hidden=false;card.querySelector('.sticker-placeholder').hidden=true;card.querySelectorAll('button').forEach(b=>b.disabled=false);}
- async function refresh(){if(refreshing)return;refreshing=true;try{members=await listStickerMembers();drawList();const id=decodeURIComponent(location.hash.split('/')[1]||'');if(!page.hidden){select(id||selected?.id);}}catch(error){status.textContent='正在使用本站娃娃；本机档案暂时没打开。'+error.message;}finally{refreshing=false;}}
+ async function refresh(){if(refreshing)return;refreshing=true;try{members=[...await listStickerMembers(),...members.filter(m=>m.transient)];drawList();const id=decodeURIComponent(location.hash.split('/')[1]||'');if(!page.hidden){select(id||selected?.id);}}catch(error){status.textContent='正在使用本站娃娃；本机档案暂时没打开。'+error.message;}finally{refreshing=false;}}
  generate.addEventListener('click',async()=>{
   if(busy||!selected)return;const member=selected,token=++generation;busy=true;page.querySelector('[data-transparent]').disabled=true;generate.disabled=true;clear();status.textContent='正在读取 '+member.name+' 的制作档案…';
   const cancelled=()=>token!==generation||page.hidden;
@@ -42,6 +42,7 @@ export function createStickers(){
  page.querySelector('[data-close]').addEventListener('click',()=>modal.close());modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();});
  page.querySelector('[data-transparent]').addEventListener('change',()=>{generation++;clear();status.textContent='背景已更换，请重新制作四张表情包。';});
  window.addEventListener('site-page-change',e=>{if(e.detail==='stickers'){drawList();select(decodeURIComponent(location.hash.split('/')[1]||''));refresh();}else{generation++;busy=false;generate.disabled=false;page.querySelector('[data-transparent]').disabled=false;if(modal.open)modal.close();}});
+ window.addEventListener('sticker-design-ready',e=>{const member=e.detail;if(!member?.state?.form)return;members=members.filter(m=>!m.transient);members.push(member);selected=null;drawList();select(member.id);});
  for(const event of ['family-added','family-updated','family-rendered'])window.addEventListener(event,e=>{const member=e.detail;if(!member?.id)return;const i=members.findIndex(m=>m.id===member.id);if(i<0)members.push(member);else members[i]={...members[i],...member};drawList();if(selected?.id===member.id){selected=null;select(member.id);}});
  drawList();return page;
 }

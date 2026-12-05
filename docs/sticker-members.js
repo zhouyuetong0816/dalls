@@ -10,6 +10,7 @@ export async function listStickerMembers(){
  return [...members.values()];
 }
 export async function loadStickerMember(info){
+ if(info.transient&&info.state?.form)return info;
  const local=(await localFamilyMembers()).find(m=>m.id===info.id&&m.state?.form);
  if(local?._pendingArchiveUpdate)return local;
  if(info.state?.form)return info;
