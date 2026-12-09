@@ -4,12 +4,12 @@ import {sealArchivedScene,archivedStitches} from './sealed-archive.js?v=fabricsa
 import {offlineMembers} from './offline-members.js?v=seamsall1';
 import {archiveMembers} from './archive-members.js?v=necklace1';
 import {createLike,decorateFamilyTile,likeTotal} from './doll-reactions.js?v=necklace1';
-import {cloudEnabled,canManage,loadSharedMember} from './shared-family.js?v=fabricsave3';
-import {FinalRender} from './final-render.js?v=fabricsave3';
-import {updateFamilyRender,updateFamilyPreview} from './family-store.js?v=fabricsave3';
+import {cloudEnabled,canManage,loadSharedMember} from './shared-family.js?v=exhibition1';
+import {FinalRender} from './final-render.js?v=exhibition1';
+import {updateFamilyRender,updateFamilyPreview} from './family-store.js?v=exhibition1';
 import {restoreArchive} from './archive-edit.js';
 import {matchesArchive} from './archive-state.js?v=xyzface1';
-import {familyMembers,removeFamilyMember,rememberFamilyMember,localFamilyMembers} from './family-store.js?v=fabricsave3';
+import {familyMembers,removeFamilyMember,rememberFamilyMember,localFamilyMembers} from './family-store.js?v=exhibition1';
 import {PlushView} from './plush3d.js?v=fabricsave3';
 import {loadDesign,savedDesigns} from './design-storage.js?v=processedit1';
 import * as THREE from './vendor/three.module.js';
@@ -88,3 +88,5 @@ async function readArchiveScene(id){
 }
 
 window.addEventListener('family-updated',e=>{addCard(e.detail.id,e.detail);update();});
+
+window.addEventListener('family-removed',e=>removeExisting(e.detail.id));

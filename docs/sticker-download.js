@@ -1,4 +1,4 @@
-import {loadSharedStickerPack} from './shared-family.js?v=qrshare7';
+import {loadSharedStickerPack} from './shared-family.js?v=exhibition1';
 import {stickerMoods} from './sticker-pack.js?v=qrshare7';
 const status=document.querySelector('[data-status]'),grid=document.querySelector('[data-images]'),retry=document.querySelector('[data-retry]'),modal=document.querySelector('dialog');
 let generation=0,urls=[];

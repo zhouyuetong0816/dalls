@@ -520,7 +520,15 @@ factories["fabric-cord/index.js"]=function(require,module,exports){
 Page({});
 };
 factories["pages/club/index.js"]=function(require,module,exports){
-Page({data:{section:'members',members:[{id:'001',name:'项链熊',src:'/assets/guide.webp'},{id:'cup-bear',name:'杯子熊',src:'/assets/cup-bear.webp'},{id:'bnaear',name:'Bnaear',src:'/assets/bnaear.webp'},{id:'koala',name:'KoalaBear',src:'/assets/koala.webp'}]},section(e){this.setData({section:e.currentTarget.dataset.section});},preview(e){wx.previewImage({current:e.currentTarget.dataset.src,urls:this.data.members.map(m=>m.src)});}});
+const B=require('../../services/backend');
+Page({
+ data:{section:'members',members:B.brand,quota:'',status:'',loading:false,more:false},
+ onShow(){this.refresh();},
+ async refresh(){if(this.data.loading)return;this.offset=0;this.remote=[];this.setData({members:B.brand,more:false,status:'正在读取共享档案…'});await this.loadMore();B.status().then(s=>this.setData({quota:s.accepting?'今日公开名额 '+s.used+' / '+s.daily_limit+' · 剩余 '+s.remaining+' 件':'作者暂时关闭公开入档'})).catch(()=>this.setData({quota:'每日名额将在公开入档时再次核对'}));},
+ async loadMore(){if(this.data.loading)return;this.setData({loading:true});try{const page=await B.gallery(this.offset||0);this.offset=page.next;this.remote=(this.remote||[]).concat(page.members);const members=new Map(B.brand.map(m=>[m.id,m]));for(const m of this.remote)members.set(m.id,m);this.setData({members:[...members.values()],more:page.more,status:page.more?'还有观众作品，点击下方继续加载。':'已显示品牌档案与共享观众作品。'});}catch(e){this.setData({status:e.message+' 已保留品牌档案，可刷新重试。'});}finally{this.setData({loading:false});}},
+ section(e){this.setData({section:e.currentTarget.dataset.section});},
+ preview(e){let src=e.currentTarget.dataset.src;if(src.startsWith('data:image/')){const path=wx.env.USER_DATA_PATH+'/snoot-public-preview.png';wx.getFileSystemManager().writeFileSync(path,src.split(',')[1],'base64');src=path;}wx.previewImage({current:src,urls:[src]});}
+});
 
 };
 factories["pages/moods/index.js"]=function(require,module,exports){
@@ -599,11 +607,25 @@ Page({data:{entered:false,leaving:false,phase:'draw',en:headings.draw[0],cn:head
  async save(){if(this.data.busy||this.data.saved)return;this.setData({busy:true,status:'正在制作你的毛绒朋友……'});try{const image=await this.export();const entry=S.save(image,this.design);this.savedId=entry.id;this.setData({saved:true,status:'已保存我的娃娃 · 仅本机可见'});wx.showToast({title:'已保存',icon:'success'});}catch(e){C.error(e);this.setData({status:e.message||'制作遇到了一点小麻烦，再试一次吧！'});}finally{this.setData({busy:false});}},
  async album(){if(this.data.busy)return;this.setData({busy:true});try{await C.album(await this.export());wx.showToast({title:'已保存到相册'});}catch(e){C.error(e);}finally{this.setData({busy:false});}},
  async moods(){if(this.data.busy)return;this.setData({busy:true});try{const front=await this.export();getApp().globalData.selectedMember={design:M.clone(this.design),front};wx.navigateTo({url:'/pages/moods/index'});}catch(e){C.error(e);}finally{this.setData({busy:false});}},
- async publish(){try{await B.publish();}catch(e){wx.showModal({title:'加入俱乐部档案',content:e.message,showCancel:false});}},
+ async publish(){
+ if(this.data.busy)return;
+ const consent=await new Promise(resolve=>wx.showModal({title:'加入公开档案',content:'这只娃娃的名字、图片和制作数据将向观众公开。网站与手机版每天共用入档名额；个人保存不受此限额影响。是否公开？',success:r=>resolve(r.confirm),fail:()=>resolve(false)}));
+ if(!consent)return;this.setData({busy:true,status:'正在公开入档…'});
+ try{const gl=await this.ensure3d();this.paint();const front=await this.export();
+ const result=await B.publish({front,thumbnail:await gl.capture(this,384),design:this.design,state:gl.snapshot()});
+ this.setData({status:result.already?'这只娃娃已在公开档案中。':'已加入公开档案，网站与手机版均可查看。'});
+ wx.showModal({title:'公开档案',content:this.data.status,showCancel:false});
+ }catch(e){this.setData({status:e.message});wx.showModal({title:'尚未公开入档',content:e.message+' 你的草稿仍保留，可继续保存本机作品或图片。',showCancel:false});}
+ finally{this.setData({busy:false});}
+},
  async share(){if(this.data.busy)return;this.setData({busy:true});try{const path=await this.export();if(wx.showShareImageMenu)wx.showShareImageMenu({path,fail:()=>C.error(Error('请保存到相册后，把图片分享给朋友。'))});else await C.album(path);}catch(e){C.error(e);}finally{this.setData({busy:false});}},
  restart(){wx.showModal({title:'再做一只？',content:'当前作品会从创作区移走。想保留它，请先保存我的娃娃。',confirmText:'开始新的',success:r=>{if(!r.confirm)return;try{S.clearDraft();}catch(e){C.error(e);return;}this.stopHold();this.stopGuide();this.design=M.blank();this.history=[];this.form=null;this.selected=-1;this.setData({saved:false,status:'',selected:-1});this.sync();this.paint();this.startGuide();wx.showTabBar({animation:true});}});},
  later(){this.touchEnd();this.persist();wx.switchTab({url:'/pages/my/index'});}
 });
+
+};
+factories["services/cloud-config.js"]=function(require,module,exports){
+module.exports={"url": "https://nzplqevsoifiusgpqkxq.supabase.co", "publishableKey": "sb_publishable_UwdWG6hoUy476tEL6SQRng_fD_XeJTe"};
 
 };
 factories["services/three.js"]=function(require,module,exports){
@@ -639,20 +661,108 @@ function bodyPoint(t){const hit=ray(t).intersectObjects(view.bodyMeshes.filter(m
 function moveFace(t){const p=bodyPoint(t);if(!p)return;const f=state.form;design.faceX=Math.max(-1.5,Math.min(1.5,(p.x-f.face.x)/(f.face.width*(design.muzzleSize||1))));design.faceY=Math.max(-1.5,Math.min(1.5,(p.y-f.face.y)/(f.face.width*(design.muzzleSize||1))));state.expression.muzzle.x=design.faceX;state.expression.muzzle.y=design.faceY;view.makeFace();view.render();}
 function paintRegion(t,drag,callbacks={}){const p=bodyPoint(t);if(!p){drag.last=null;return;}const side=p.z<0?'back':'front';if(side!==drag.stroke.side){drag.last=null;callbacks.regionMessage?.('正在画'+(drag.stroke.side==='front'?'正面':'背面')+'，请旋转到对应的一面再涂。');return;}const radius=state.regionBrush??.16,last=drag.last||p,steps=Math.max(1,Math.ceil(Math.hypot(p.x-last.x,p.y-last.y)/(radius*.3)));for(let i=1;i<=steps;i++)brushRegion(state.form,drag.stroke,last.x+(p.x-last.x)*i/steps,last.y+(p.y-last.y)*i/steps,radius,drag.erase);drag.last=p;const now=Date.now();if(now-drag.lastPaint>90){drag.lastPaint=now;view.markRegion();view.render();}}
 function input(kind,t,callbacks={}){if(!view||!design)return;if(kind==='down'){if(panel==='fabric'&&design.phase==='dress'&&design.regionMode&&design.regionSel){const stroke=startRegionStroke(state.form,design.regionSel,state.editFace||'front');if(stroke){drag={type:'region',stroke,erase:design.regionMode==='erase',last:null,lastPaint:0};paintRegion(t,drag,callbacks);return;}}if(design.phase==='face'){if(bodyPoint(t)){drag={type:'face'};moveFace(t);return;}}if(panel==='access'&&design.phase==='dress'){const hit=ray(t).intersectObjects(view.accessGroup.children,true)[0];if(hit){let obj=hit.object;while(obj&&!obj.userData.accessId)obj=obj.parent;const i=(obj?.userData.accessId||0)-1;if(i>=0){drag={type:'access',index:i};callbacks.select?.(i);return;}}}drag={type:'orbit',x:t.x,y:t.y,rx:view.root.rotation.x,ry:view.root.rotation.y};}else if(kind==='move'&&drag){if(drag.type==='region')paintRegion(t,drag,callbacks);else if(drag.type==='face')moveFace(t);else if(drag.type==='access'){const p=bodyPoint(t);if(p){const norm=state.unmap(p),a=design.access[drag.index];a.x=norm.x;a.y=norm.y;const target=state.craft.access[drag.index];target.x=p.x;target.y=p.y;view.makeAccessories();pickTargets();}}else{view.root.rotation.x=Math.max(-1.2,Math.min(1.2,drag.rx+(t.y-drag.y)*.008));view.root.rotation.y=drag.ry+(t.x-drag.x)*.008;view.render();}}else if(kind==='up'||kind==='cancel'){if(drag?.type==='region'){const changed=finishRegionStroke(drag.stroke);drag=null;persistRegions();view.rebuild();callbacks.change?.();return;}drag=null;callbacks.change?.();}}
-async function capture(page){if(!view)throw Error('立体画布尚未就绪。');const saved={bg:view.scene.background,ground:view.ground.visible,ratio:view.renderer.getPixelRatio(),rotation:view.root.rotation.clone(),aspect:view.camera.aspect,selected:state.selected};try{view.scene.background=null;view.ground.visible=false;view.renderer.setPixelRatio(1);view.renderer.setSize(1024,1024,false);view.camera.aspect=1;view.camera.updateProjectionMatrix();view.root.rotation.set(0,0,0);view.renderer.setClearAlpha(0);view.layoutStickerDrops();view.render();return await new Promise((resolve,reject)=>wx.canvasToTempFilePath({canvas,fileType:'png',destWidth:1024,destHeight:1024,success:r=>resolve(r.tempFilePath),fail:()=>reject(Error('立体图片导出失败，请再试一次。'))},page));}finally{view.scene.background=saved.bg;view.ground.visible=saved.ground;view.renderer.setPixelRatio(saved.ratio);view.renderer.setSize(width,height,false);view.camera.aspect=saved.aspect;view.camera.updateProjectionMatrix();view.root.rotation.copy(saved.rotation);view.render();}}
+async function capture(page,size=1024){if(!view)throw Error('立体画布尚未就绪。');const saved={bg:view.scene.background,ground:view.ground.visible,ratio:view.renderer.getPixelRatio(),rotation:view.root.rotation.clone(),aspect:view.camera.aspect,selected:state.selected};try{view.scene.background=null;view.ground.visible=false;view.renderer.setPixelRatio(1);view.renderer.setSize(size,size,false);view.camera.aspect=1;view.camera.updateProjectionMatrix();view.root.rotation.set(0,0,0);view.renderer.setClearAlpha(0);view.layoutStickerDrops();view.render();return await new Promise((resolve,reject)=>wx.canvasToTempFilePath({canvas,fileType:'png',destWidth:size,destHeight:size,success:r=>resolve(r.tempFilePath),fail:()=>reject(Error('立体图片导出失败，请再试一次。'))},page));}finally{view.scene.background=saved.bg;view.ground.visible=saved.ground;view.renderer.setPixelRatio(saved.ratio);view.renderer.setSize(width,height,false);view.camera.aspect=saved.aspect;view.camera.updateProjectionMatrix();view.root.rotation.copy(saved.rotation);view.render();}}
 function undoPaint(regionId,face){if(!view||!state?.form?.materialRegions)return false;const r=state.form.materialRegions.find(r=>r.id===regionId);if(!r)return false;if(!undoRegion(r,face||'front'))return false;persistRegions();view.rebuild();return true;}
-return{update,inflate,input,capture,undoPaint,setEmotion(emotion){if(view)view.setStickerEmotion(emotion);},setPanel(p){panel=p;},get view(){return view;},destroy(){view?.destroy();view=null;}};
+return{update,inflate,input,capture,undoPaint,snapshot(){if(!state)throw Error("立体模型尚未就绪。");return JSON.parse(JSON.stringify(state));},setEmotion(emotion){if(view)view.setStickerEmotion(emotion);},setPanel(p){panel=p;},get view(){return view;},destroy(){view?.destroy();view=null;}};
 }
 module.exports={setup,legacyThree};
 
 };
 factories["services/backend.js"]=function(require,module,exports){
-// Deliberately offline. No credentials, fetch, request, uploads, anonymous signup or paid calls.
-// Future shared interface: submit({design,modelImage,sketchImage}) -> job; poll(id) -> status/result.
-// Website maintainer must first provide a compatible schema, HTTPS endpoint and authorization contract.
+const config=require('./cloud-config'),brand=require('./archive-brand'),M=require('../core/model');
+const SESSION='snoot-public-session-v1',SUBMISSIONS='snoot-public-submissions-v1';
+let sessionFlight;
+function send(path,{method='GET',body,token}={}){
+ return new Promise((resolve,reject)=>wx.request({url:config.url+path,method,timeout:60000,
+ header:{apikey:config.publishableKey,...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json',Prefer:'return=representation'},data:body,
+ success:r=>{if(r.statusCode>=200&&r.statusCode<300)return resolve(r.data);
+ const raw=r.data?.message||r.data?.msg||'',quota=raw.match(/EXHIBITION_(?:FULL|PAUSED):\s*(.*)/);
+ reject(Object.assign(Error(quota?quota[1]:r.data?.code==='PGRST202'?'公开入档服务尚未启用，请先保存本机作品。':r.statusCode===409?'作品已提交，请刷新俱乐部查看。':'公开档案暂时无法连接，请稍后重试。'),{status:r.statusCode}));},
+ fail:()=>reject(Error('网络连接失败，请检查网络后重试。'))}));
+}
+async function session(){
+ const current=wx.getStorageSync(SESSION);
+ if(current?.access_token&&current.expires_at>Date.now()/1000+60)return current;
+ if(!sessionFlight)sessionFlight=(async()=>{const s=await send(current?.refresh_token?'/auth/v1/token?grant_type=refresh_token':'/auth/v1/signup',{method:'POST',body:current?.refresh_token?{refresh_token:current.refresh_token}:{data:{}}});
+ if(!s?.access_token||!s.user?.id)throw Error('观众入档身份暂时无法创建。');s.expires_at=Date.now()/1000+(s.expires_in||3600);wx.setStorageSync(SESSION,s);return s;})().finally(()=>sessionFlight=null);
+ return sessionFlight;
+}
+const rpc=(name,body={},token)=>send('/rest/v1/rpc/'+name,{method:'POST',body,token});
+const status=()=>rpc('exhibition_status');
+const uuid=()=> 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.floor(Math.random()*16);return(c==='x'?n:(n&3)|8).toString(16);});
+function picture(path){const base64=wx.getFileSystemManager().readFileSync(path,'base64');const value=base64.startsWith('data:image/')?base64:'data:image/png;base64,'+base64;if(!/^data:image\/png;base64,/.test(value)||value.length>8*1024*1024)throw Error('作品图片无法读取或过大，请重新导出。');return value;}
+async function publish(value){
+ if(!value?.state?.form||!M.valid(value.design)||!value.front)throw Error('作品尚未完成，请先完成创作。');
+ const signature=JSON.stringify(value.design),previous=wx.getStorageSync(SUBMISSIONS)||{};
+ if(previous.signature===signature){const existing=await send('/rest/v1/family_members?select=id&id=eq.'+encodeURIComponent(previous.id));if(existing.length)return {id:previous.id,already:true};if(!previous.pending)throw Error('此作品已被下架，请联系作者。');}
+ const quota=await status();if(!quota.accepting)throw Error('作者暂时关闭了公开入档，仍可保存本机作品和图片。');if(!quota.remaining)throw Error('今日公开入档名额已满，请保存本机作品或图片，明天再试。');
+ const s=await session(),front=picture(value.front),id=previous.signature===signature?previous.id:uuid(),version=uuid(),folder=s.user.id+'/'+id+'/',path=folder+version+'.json',payloadPath=folder+version+'-payload.json';
+ const member={id,name:value.design.name.trim().slice(0,30)||'我的小家伙',created:Date.now(),front,frames:[],transparent:true,state:value.state,mobileDesign:M.clone(value.design)};
+ const manifest={format:'soft-things-manifest-v2',imageVersion:2,id,thumbnail:value.thumbnail?picture(value.thumbnail):front,payloadPath,transparent:true,rendered:false};
+ const paths=[];wx.setStorageSync(SUBMISSIONS,{signature,id,pending:true});try{
+  await send('/storage/v1/object/family-designs/'+payloadPath,{method:'POST',token:s.access_token,body:{format:'soft-things-payload-v2',encoding:'json',data:member}});paths.push(payloadPath);
+  await send('/storage/v1/object/family-designs/'+path,{method:'POST',token:s.access_token,body:manifest});paths.push(path);
+  await send('/rest/v1/family_members',{method:'POST',token:s.access_token,body:{id,name:member.name,created:member.created,owner_id:s.user.id,object_path:path,revision:1}});
+ }catch(e){const existing=await send('/rest/v1/family_members?select=id,object_path&id=eq.'+id).catch(()=>[]);if(existing.some(r=>r.object_path===path)){try{wx.setStorageSync(SUBMISSIONS,{signature,id});}catch{}return{id};}if(paths.length&&e.status&&e.status<500)try{await send('/storage/v1/object/family-designs',{method:'DELETE',token:s.access_token,body:{prefixes:paths}});}catch{}throw e;}
+ // Server row is authoritative even when local receipt storage is unavailable.
+ try{wx.setStorageSync(SUBMISSIONS,{signature,id});}catch{}
+ return {id};
+}
+async function gallery(offset=0){
+ const rows=await send('/rest/v1/family_members?select=id,name,object_path&order=created.desc&limit=24&offset='+offset);
+ const result=await Promise.all(rows.map(async r=>{try{const m=await send('/storage/v1/object/public/family-designs/'+r.object_path);return{id:r.id,name:r.name,src:m.thumbnail||m.front};}catch{return null;}}));
+ const aliases={'850439df-2e5c-4898-9626-033af8714ecf':'001','dda61f970db24680bf17c2c5ba1808dc':'002'};
+ const members=result.filter(m=>!['a9eeb5cf-6032-4ee2-a43e-78cd7abd393e','1d2519c606be4d00b150b951ad371bbb'].includes(m?.id)).filter(m=>m&&typeof m.src==='string'&&/^data:image\/(png|webp|jpeg);base64,/.test(m.src));
+ for(const m of members)m.id=aliases[m.id]||m.id;
+ return{members,more:rows.length===24,next:offset+rows.length};
+}
 async function submit(){throw Error('真实 AI 生成尚未接入，当前使用本地实时三维建模。');}
-async function publish(){throw Error('公开档案尚未开放。作品仅保存在本机，不会自动公开。');}
-module.exports={mode:'local-3d',submit,publish};
+module.exports={mode:'local-3d',submit,publish,gallery,status,brand};
+
+};
+factories["services/archive-brand.js"]=function(require,module,exports){
+module.exports=[
+  {
+    "id": "001",
+    "name": "项链熊",
+    "src": "https://zhouyuetong0816.github.io/dalls/collection/001/front.webp?v=necklace1"
+  },
+  {
+    "id": "002",
+    "name": "The Weekend",
+    "src": "https://zhouyuetong0816.github.io/dalls/collection/002/front.webp"
+  },
+  {
+    "id": "ffe7602c192542c3bd0077ed9069d3fb",
+    "name": "杯子熊",
+    "src": "https://zhouyuetong0816.github.io/dalls/assets/shop/cup-bear.webp"
+  },
+  {
+    "id": "b193675d-53b5-4c02-aa22-9eaa3db04bd2",
+    "name": "Bnaear",
+    "src": "https://zhouyuetong0816.github.io/dalls/assets/shop/bnaear.webp"
+  },
+  {
+    "id": "43188f6c-bb58-4b62-8172-23cb5dc34b34",
+    "name": "KoalaBear",
+    "src": "https://zhouyuetong0816.github.io/dalls/assets/shop/koala.webp"
+  },
+  {
+    "id": "bbbaf213-9d21-4c25-9309-8721b73711cc",
+    "name": "山狗星扣",
+    "src": "https://zhouyuetong0816.github.io/dalls/assets/shop/mountain-dog.webp"
+  },
+  {
+    "id": "8c560b2a-a833-42ba-bb5e-638324a2cc70",
+    "name": "xixi",
+    "src": "https://zhouyuetong0816.github.io/dalls/assets/shop/xixi.webp"
+  },
+  {
+    "id": "ef750a69-a9d6-4775-ac02-f661b9ed5b9e",
+    "name": "笨笨",
+    "src": "https://zhouyuetong0816.github.io/dalls/archive-backups/ef750a69-a9d6-4775-ac02-f661b9ed5b9e.webp"
+  }
+];
 
 };
 factories["services/canvas.js"]=function(require,module,exports){

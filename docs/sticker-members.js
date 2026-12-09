@@ -1,7 +1,7 @@
 import {archiveMembers} from './archive-members.js?v=necklace1';
 import {offlineMembers} from './offline-members.js?v=seamsall1';
-import {familyMembers,localFamilyMembers} from './family-store.js?v=fabricsave3';
-import {loadSharedMember} from './shared-family.js?v=fabricsave3';
+import {familyMembers,localFamilyMembers} from './family-store.js?v=exhibition1';
+import {loadSharedMember} from './shared-family.js?v=exhibition1';
 import {restoreArchive} from './archive-edit.js';
 export const stickerMembers=[...archiveMembers,...offlineMembers];
 export async function listStickerMembers(){

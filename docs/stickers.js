@@ -1,4 +1,4 @@
-import {stickerMembers,listStickerMembers,loadStickerMember} from './sticker-members.js?v=finishmoods6';
+import {stickerMembers,listStickerMembers,loadStickerMember} from './sticker-members.js?v=exhibition1';
 const moods=[['happy','开心'],['sad','难过'],['speechless','无语'],['surprised','惊讶']];
 export function createStickers(){
  const page=document.createElement('section');page.id='stickers-page';
@@ -45,7 +45,7 @@ export function createStickers(){
   if(sharing||outputs.size!==4)return;sharing=true;sharePanel.hidden=false;shareRetry.hidden=true;shareStatus.textContent='正在准备手机可下载的图片与二维码…';
   const pack={format:'snoot-sticker-pack-v1',name:selected.name,created:Date.now(),images:moods.map(([id])=>({id,data:outputs.get(id)}))};
   try{
-   const [{saveSharedStickerPack},{stickerDownloadURL},{qrDataURL}]=await Promise.all([import('./shared-family.js?v=qrshare7'),import('./sticker-pack.js?v=qrshare7'),import('./qr-code.js?v=qrshare7')]);
+   const [{saveSharedStickerPack},{stickerDownloadURL},{qrDataURL}]=await Promise.all([import('./shared-family.js?v=exhibition1'),import('./sticker-pack.js?v=qrshare7'),import('./qr-code.js?v=qrshare7')]);
    if(token!==generation)return;
    const code=await saveSharedStickerPack(pack);if(token!==generation)return;
    const url=stickerDownloadURL(code);shareQR.src=qrDataURL(url);shareOpen.href=url;shareQR.hidden=shareOpen.hidden=shareSave.hidden=false;shareStatus.textContent='扫码即可打开这次生成的四张图片。手机上可长按保存；重新制作会生成新的二维码。';shareModal.querySelector('[data-dialog-qr]').src=shareQR.src;shareModal.querySelector('[data-dialog-open]').href=url;if(!page.hidden&&page.isConnected){if(modal.open)modal.close();shareModal.showModal();}

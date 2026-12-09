@@ -1,4 +1,4 @@
-import {watchMemberArtwork} from './member-artwork.js?v=sitefreeze1';
+import {watchMemberArtwork} from './member-artwork.js?v=exhibition1';
 import {guideFrame,GUIDE_TIMING,GUIDE_ASSET} from './guide-motion.js?v=necklace1';
 const stops=['home','about','shop','create','family','cafe','park'];
 const labels={home:'HOME',about:'ABOUT',shop:'SHOP',family:'ARCHIVE',create:'CREATE',cafe:'CAFÉ',park:'PARK'};

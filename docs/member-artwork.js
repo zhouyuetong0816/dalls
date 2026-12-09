@@ -1,4 +1,4 @@
-import {familyMembers,localFamilyMembers} from './family-store.js?v=fabricsave3';
+import {familyMembers,localFamilyMembers} from './family-store.js?v=exhibition1';
 import {activeMember} from './member-policy.js?v=builtinsave1';
 const current=new Map(),listeners=new Set();let started=false,refreshing=null;
 function accept(members){for(const member of members)if(activeMember(member)&&member.front){const old=current.get(member.id);if(old?.front===member.front&&old?.name===member.name)continue;current.set(member.id,member);for(const notify of listeners)notify(member);}}

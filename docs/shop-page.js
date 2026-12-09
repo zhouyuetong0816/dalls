@@ -1,4 +1,4 @@
-import {watchMemberArtwork} from './member-artwork.js?v=sitefreeze1';
+import {watchMemberArtwork} from './member-artwork.js?v=exhibition1';
 import {archiveMembers} from './archive-members.js?v=necklace1';
 import {createRating} from './doll-reactions.js?v=necklace1';
 export const shopProducts=[
