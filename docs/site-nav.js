@@ -1,5 +1,5 @@
 import {createStickers} from './stickers.js?v=exhibition1';
-import {createPark} from './amusement-park/view.js?v=matched1';
+import {createPark} from './amusement-park/view.js?v=parkground20261222';
 import {createShop} from './shop-page.js?v=sitefreeze1';
 import {aboutContent} from './about-content.js?v=aboutsoft2';
 import {createGuide} from './guide-doll.js?v=park3';

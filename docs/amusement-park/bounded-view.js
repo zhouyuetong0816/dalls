@@ -1,6 +1,6 @@
-import {clampView,coverLayout,photoPosition} from './view-layout.js?v=matched1';
-import {createPhotoCards} from './photo-cards.js?v=matched1';
-const asset=name=>new URL(name+'?v=matched1',import.meta.url).href;
+import {clampView,coverLayout,photoPosition} from './view-layout.js?v=parkground20261222';
+import {createPhotoCards} from './photo-cards.js?v=parkground20261222';
+const asset=name=>new URL(name+'?v=parkground20261222',import.meta.url).href;
 export function mountBoundedView(page){
  const host=page.querySelector('.park-world'),canvas=page.querySelector('canvas'),ctx=canvas.getContext('2d'),fallback=page.querySelector('.park-rest'),cards=createPhotoCards(page),cache=new Map(),buttons=new Map();
  let manifest,photos=[],progress=8,pending=0,width=0,height=0,drag=null,loading=false;
@@ -12,10 +12,10 @@ export function mountBoundedView(page){
  }
  function paint(){
   pending=0;if(!manifest||!visible()||!width||!height)return;
-  const lo=Math.floor(progress),hi=Math.min(manifest.frames.length-1,lo+1),t=progress-lo,a=imageAt(lo),b=imageAt(hi),layout=coverLayout(width,height,manifest.width,manifest.height);
+  const lo=Math.floor(progress),hi=Math.min(manifest.frames.length-1,lo+1),t=progress-lo,a=imageAt(lo),b=imageAt(hi),layout=coverLayout(width,height,manifest.width,manifest.height,manifest.contentBounds);
   const ready=image=>image.complete&&image.naturalWidth>0;
   if(ready(a)||ready(b)){
-   ctx.globalAlpha=1;ctx.drawImage(ready(a)?a:b,layout.x,layout.y,manifest.width*layout.scale,manifest.height*layout.scale);
+   ctx.clearRect(0,0,width,height);ctx.globalAlpha=1;ctx.drawImage(ready(a)?a:b,layout.x,layout.y,manifest.width*layout.scale,manifest.height*layout.scale);
    if(ready(a)&&ready(b)&&hi!==lo){ctx.globalAlpha=t;ctx.drawImage(b,layout.x,layout.y,manifest.width*layout.scale,manifest.height*layout.scale);ctx.globalAlpha=1;}
    fallback.hidden=true;canvas.hidden=false;page.dataset.viewReady='true';
   }
