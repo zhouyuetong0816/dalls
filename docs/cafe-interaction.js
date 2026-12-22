@@ -1,5 +1,5 @@
 import {watchMemberArtwork} from './member-artwork.js?v=exhibition1';
-import {photosForDoll} from './cafe-photo-rules.js?v=sitefreeze1';
+import {photosForDoll} from './cafe-photo-rules.js?v=cafephotos20261222';
 import * as THREE from './vendor/three.module.js';
 import {familyMembers} from './family-store.js?v=exhibition1';
 import {canManage,setCafeMembership} from './shared-family.js?v=exhibition1';
@@ -24,7 +24,7 @@ export function attachCafe({page,host,scene,root,camera,renderer,photoSpots,shel
  modal.querySelector('[data-close]').onclick=()=>modal.close();modal.querySelector('[data-prev]').onclick=()=>{photoIndex--;display();};modal.querySelector('[data-next]').onclick=()=>{photoIndex++;display();};modal.querySelector('[data-reset]').onclick=()=>{zoom=1;panX=panY=0;transform();};zoomInput.oninput=()=>{zoom=Number(zoomInput.value);transform();};view.onwheel=e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.002),.25,6);transform();};let photoDrag;view.onpointerdown=e=>{photoDrag={x:e.clientX,y:e.clientY,panX,panY};view.setPointerCapture(e.pointerId);};view.onpointermove=e=>{if(!photoDrag)return;panX=photoDrag.panX+e.clientX-photoDrag.x;panY=photoDrag.panY+e.clientY-photoDrag.y;transform();};view.onpointerup=view.onpointercancel=()=>photoDrag=null;photo.draggable=false;
  modal.querySelector('[data-upload]').onchange=e=>{const entries=albums[currentSpot.id]||(albums[currentSpot.id]=[]);for(const file of e.target.files)entries.push({src:URL.createObjectURL(file),dolls:[currentDoll.name]});currentEntries=photosForDoll(entries,currentDoll);display();status.textContent='照片已在本次浏览中预览；正式照片可之后上传到网站。';};
  // Future published photos are mapped by stable spot IDs; no synthetic photo generation.
- fetch('./cafe-photos.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(data=>{for(const spot of photoSpots)albums[spot.id]=data[spot.id]||[];}).catch(()=>{});
+ fetch('./cafe-photos.json?v=cafephotos20261222',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(data=>{for(const spot of photoSpots)albums[spot.id]=data[spot.id]||[];}).catch(()=>{});
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();const canvas=renderer.domElement;const oldDown=canvas.onpointerdown,oldMove=canvas.onpointermove,oldUp=canvas.onpointerup;let active=null,plane=null,offset=null;
  function point(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(pointer,camera);}
  function worldBottom(o){o.updateWorldMatrix(true,true);return new THREE.Box3().setFromObject(o).min.y;}
