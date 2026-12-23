@@ -1,4 +1,3 @@
-import {watchMemberArtwork} from './member-artwork.js?v=exhibition1';
 import {guideFrame,GUIDE_TIMING,GUIDE_ASSET} from './guide-motion.js?v=necklace1';
 const stops=['home','about','shop','create','family','cafe','park'];
 const labels={home:'HOME',about:'ABOUT',shop:'SHOP',family:'ARCHIVE',create:'CREATE',cafe:'CAFÉ',park:'PARK'};
@@ -6,13 +5,13 @@ export function createGuide({getPage,go}){
  let enabled=false;try{enabled=sessionStorage.getItem('soft-things-follow')==='on';}catch{}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const layer=document.createElement('aside');layer.className='guide-layer';layer.setAttribute('aria-label','娃娃向导');
- layer.innerHTML=`<div class="guide-anchor"><button class="guide-doll" aria-label="轻轻跳一下"><img src="${GUIDE_ASSET}" alt="项链熊向导" draggable="false"></button><span class="guide-bubble" role="status" hidden>Here we are!</span><button class="guide-next"></button></div>`;
- document.body.append(layer);watchMemberArtwork(member=>{if(member.id==='001'){const image=layer.querySelector('img');image.src=member.front;image.alt=member.name+'向导';}});
+ layer.innerHTML=`<div class="guide-anchor"><button class="guide-doll" aria-label="轻轻跳一下"><img loading="lazy" decoding="async" src="${GUIDE_ASSET}" alt="项链熊向导" draggable="false"></button><span class="guide-bubble" role="status" hidden>Here we are!</span><button class="guide-next"></button></div>`;
+ document.body.append(layer);let watching=false;function watchArtwork(){if(watching)return;watching=true;import('./member-artwork.js?v=fastboot1').then(({watchMemberArtwork})=>watchMemberArtwork(member=>{if(member.id==='001'){const image=layer.querySelector('img');image.src=member.front;image.alt=member.name+'向导';}})).catch(()=>{watching=false;});}
  const anchor=layer.querySelector('.guide-anchor'),doll=layer.querySelector('.guide-doll'),bubble=layer.querySelector('.guide-bubble'),next=layer.querySelector('.guide-next');
  const toggle=document.createElement('button');toggle.className='guide-mode';toggle.setAttribute('aria-pressed',String(enabled));document.querySelector('#site-nav').append(toggle);
  let state='IDLE',inFlight=null,bubbleTimer,frameId;
  function setState(value){state=value;layer.dataset.state=value;}
- function update(){document.body.dataset.followGuide=enabled?'on':'off';const page=getPage();if(page==='home'&&!inFlight)document.querySelector('[data-guide-source]')?.classList.remove('guide-source-away');layer.hidden=!enabled||page==='home';layer.classList.toggle('guide-create',page==='create');toggle.textContent=enabled?'FOLLOW ON':'FOLLOW OFF';toggle.setAttribute('aria-pressed',String(enabled));const i=stops.indexOf(page);const target=i>=0&&i<stops.length-1?stops[i+1]:'home';next.dataset.destination=target;next.textContent=target==='home'?'BACK TO HOME ↺':'NEXT STOP: '+labels[target]+' →';if(!inFlight)setState(enabled?'WAITING':'IDLE');}
+ function update(){document.body.dataset.followGuide=enabled?'on':'off';const page=getPage();if(enabled&&page!=='home')watchArtwork();if(page==='home'&&!inFlight)document.querySelector('[data-guide-source]')?.classList.remove('guide-source-away');layer.hidden=!enabled||page==='home';layer.classList.toggle('guide-create',page==='create');toggle.textContent=enabled?'FOLLOW ON':'FOLLOW OFF';toggle.setAttribute('aria-pressed',String(enabled));const i=stops.indexOf(page);const target=i>=0&&i<stops.length-1?stops[i+1]:'home';next.dataset.destination=target;next.textContent=target==='home'?'BACK TO HOME ↺':'NEXT STOP: '+labels[target]+' →';if(!inFlight)setState(enabled?'WAITING':'IDLE');}
  function save(){try{sessionStorage.setItem('soft-things-follow',enabled?'on':'off');}catch{}}
  function setEnabled(value){enabled=value;save();if(!enabled&&inFlight)inFlight.finish();update();}
  toggle.onclick=()=>setEnabled(!enabled);

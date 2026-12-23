@@ -16,3 +16,9 @@ body>header{padding-right:110px}
 /* Place the welcome copy just above the family, across viewport proportions. */
 #home-page .home-hero-copy{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(min(49.5%,34.4vw) + 36px);margin:0;padding-top:0}
 @media(max-width:760px){#home-page .home-hero-copy{bottom:calc(min(37.4%,34.4vw) + 28px)}}
+
+/* A single mask and non-negative layers keep the cover visible in Safari too. */
+#home-page .home-family-photo{z-index:0;mask-image:linear-gradient(to bottom,transparent,#000 24%);mask-composite:add}
+#home-page .home-confetti{z-index:1}
+.page-load-status{position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:1800;max-width:90vw;padding:12px 20px;border-radius:14px;background:#fffdf9;box-shadow:0 3px 20px #0001;color:#6f5b50;font-size:13px}
+.page-load-status[hidden]{display:none}.page-load-status button{margin-left:10px}
